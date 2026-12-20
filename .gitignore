@@ -11,3 +11,5 @@ work/artifacts/
 outputs/
 *.log
 
+
+.ipynb_checkpoints/

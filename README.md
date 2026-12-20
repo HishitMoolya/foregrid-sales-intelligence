@@ -1,8 +1,10 @@
 # Foregrid
 
+[![Foregrid checks](https://github.com/HishitMoolya/foregrid-sales-intelligence/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/HishitMoolya/foregrid-sales-intelligence/actions/workflows/checks.yml)
+
 **A multi-company business intelligence and sales forecasting project.** Foregrid turns sales exports into profiled, normalized time series that teams can inspect, model, and forecast.
 
-[Live app](https://foregrid-sales-intelligence.onrender.com/) · [Source code](https://github.com/hishitm/foregrid-sales-intelligence) · [Interactive API docs](https://foregrid-sales-intelligence.onrender.com/docs)
+[Live app](https://foregrid-sales-intelligence.onrender.com/) · [Validation notebook](notebooks/forecast_validation.ipynb) · [Interactive API docs](https://foregrid-sales-intelligence.onrender.com/docs)
 
 ## Project overview
 
@@ -21,7 +23,23 @@ The public site includes an **About Foregrid** section with the project scope an
 
 The trainer compares HistGradientBoosting, Random Forest, and Ridge regression using lag, seasonal, rolling-window, and calendar features. It selects the candidate with the best pooled WAPE across expanding walk-forward validation windows when enough history is available; shorter histories fall back to a chronological holdout. The seasonal-naive model provides a transparent reference. A candidate must be reviewed and promoted before it becomes the default model.
 
-Validation evidence and reproduction notes for a public retail benchmark are documented in [the UCI Online Retail evaluation](work/model_accuracy_uci_online_retail.md). In a separate live acceptance run on synthetic data, Foregrid profiled and normalized 240 rows across two series, rejected zero rows, trained a candidate with validation MAE 3.12 versus 5.55 for the baseline, and generated 60 predictions for a 30-day horizon. Those figures describe that synthetic run only; they are not a general accuracy guarantee.
+## Can a forecast beat repeating last week?
+
+[Open the executed Jupyter notebook](notebooks/forecast_validation.ipynb) to inspect the input checks, SQL coverage report, model comparison and forecast chart. It uses Foregrid’s importer and trainer with two synthetic stores. The final 28 days stay outside model selection and training.
+
+| Method | Mean absolute error in units per store-day | Weighted absolute percentage error |
+| --- | ---: | ---: |
+| Repeat the last observed week | 6.29 | 5.91% |
+| Random forest | 5.55 | 5.22% |
+
+The model reduced pooled error by 0.69 percentage points in this one simulation. Performance on real stores remains an open question.
+
+To reproduce the analysis from the repository root in a virtual environment, run the following commands. The second command starts a fresh Jupyter kernel and leaves the saved notebook untouched.
+
+```sh
+python -m pip install -r requirements-notebook.txt
+python tests/check_notebook.py
+```
 
 ## Architecture
 
@@ -73,7 +91,7 @@ For macOS or Linux, activate the environment with `source .venv/bin/activate` in
 python -m unittest discover -s tests -v
 ```
 
-The tests cover organization setup, uploads, profiling, mapping, ingestion, forecasting, backtests, model promotion, tenant isolation, and deletion using an isolated SQLite database. A PostgreSQL integration check is still required when changing migrations or production database behavior.
+The tests cover organization setup, uploads, profiling, mapping, ingestion, forecasting, backtests, model promotion, tenant isolation, and deletion using an isolated SQLite database. [GitHub Actions](https://github.com/HishitMoolya/foregrid-sales-intelligence/actions/workflows/checks.yml) runs this suite on Python 3.11 and 3.12 and executes the notebook on Python 3.12. A separate job applies the Alembic migrations on a disposable PostgreSQL 17 instance and checks that the application role only reads and updates its own company’s datasets. The job uses local stand-ins for Supabase roles and bucket metadata. Live storage operations are outside its scope.
 
 ## Security and data handling
 
@@ -91,13 +109,14 @@ app/                 API, database models, ingestion, forecasting, storage, work
 frontend/            Public landing page and authenticated workspace UI
 migrations/          Alembic schema history
 supabase/migrations/ PostgreSQL roles, row-level security, storage, and job policies
-tests/               Backend workflow and security checks
+notebooks/           Executed forecast validation and data quality analysis
+tests/               Backend, PostgreSQL and notebook checks
 work/                Research and model evaluation notes
 ```
 
 ## Current scope and limitations
 
-Foregrid is a portfolio and product prototype. Forecast quality depends on the history, selected grain, and validation window. The included retail evaluation covers one public retailer and does not prove performance for other businesses. The hosted demo runs on Render's free plan and may take a short time to wake after inactivity. Named users, organization roles, invitations, and a full production support process are not implemented.
+Foregrid is a portfolio and product prototype. Forecast quality depends on the history, selected grain, and validation window. The notebook uses synthetic sales data and a single forecast cutoff. The hosted demo runs on Render's free plan and may take a short time to wake after inactivity. Named users, organization roles, invitations, and a full production support process are not implemented.
 
 ## License
 
