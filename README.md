@@ -2,9 +2,13 @@
 
 [![Foregrid checks](https://github.com/HishitMoolya/foregrid-sales-intelligence/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/HishitMoolya/foregrid-sales-intelligence/actions/workflows/checks.yml)
 
-**A multi-company business intelligence and sales forecasting project.** Foregrid turns sales exports into profiled, normalized time series that teams can inspect, model, and forecast.
+Foregrid turns a sales export into a forecast by store or product. It validates the source data, compares models on later dates and lets a reviewer choose which forecast to use.
 
 [Live app](https://foregrid-sales-intelligence.onrender.com/) · [Validation notebook](notebooks/forecast_validation.ipynb) · [Interactive API docs](https://foregrid-sales-intelligence.onrender.com/docs)
+
+## What to inspect first
+
+In the [validation notebook](notebooks/forecast_validation.ipynb), compare the final 28 days for two fictional stores. The random forest reduced weighted absolute percentage error from **5.91% to 5.22%**. The per-store breakdown shows whether the pooled result hides an uneven trade-off.
 
 ## Project overview
 

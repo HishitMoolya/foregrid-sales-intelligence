@@ -1,3 +1,4 @@
+import csv
 import hashlib
 import json
 import math
@@ -31,6 +32,11 @@ def _json_value(value):
 
 def _read_frame(path: Path) -> pd.DataFrame:
     if path.suffix.lower() == ".csv":
+        # Check the raw header before pandas adds suffixes to repeated names.
+        with path.open(encoding="utf-8-sig", newline="") as source:
+            header = next((row for row in csv.reader(source) if row and any(s.strip() for s in row)), [])
+        if len(set(header)) != len(header):
+            raise ValueError("The uploaded file contains duplicate column names; rename them before mapping")
         return pd.read_csv(path)
     if path.suffix.lower() == ".parquet":
         return pd.read_parquet(path)
